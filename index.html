@@ -3,16 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>登录 | Iférilu漫画小说站</title>
+<title>Iférilu漫画小说站</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
-body{background:#f4f4f6;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
-.box{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:340px;box-shadow:0 2px 12px rgba(0,0,0,0.08)}
-h2{text-align:center;margin-bottom:20px}
-input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
-button{width:100%;padding:12px;border:none;border-radius:8px;background:#222;color:#fff;font-size:16px;margin-top:6px}
-.tip{color:#666;font-size:14px;text-align:center;margin-top:12px}
+body{
+  background:#fff8f0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  padding:20px;
+}
+.box{
+  background:#fff;
+  border-radius:20px;
+  padding:32px 24px;
+  width:100%;
+  max-width:340px;
+  box-shadow:0 4px 16px rgba(180,140,100,0.12);
+}
+h2{
+  text-align:center;
+  margin-bottom:24px;
+  color:#6b4b36;
+  font-weight:500;
+}
+input{
+  width:100%;
+  padding:14px 16px;
+  margin:10px 0;
+  border:1px solid #e8d9cc;
+  border-radius:12px;
+  font-size:16px;
+  background:#fffdfa;
+}
+input:focus{
+  outline:none;
+  border-color:#c9a88c;
+}
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+  margin-top:8px;
+  transition:0.2s;
+}
+#loginBtn{
+  background:#d4a886;
+  color:white;
+}
+#regBtn{
+  background:#e9d8c9;
+  color:#704f38;
+}
+.tip{
+  color:#94745c;
+  font-size:14px;
+  text-align:center;
+  margin-top:16px;
+}
 </style>
 </head>
 <body>
@@ -21,7 +74,7 @@ button{width:100%;padding:12px;border:none;border-radius:8px;background:#222;col
   <input id="email" placeholder="邮箱">
   <input id="pwd" type="password" placeholder="密码">
   <button id="loginBtn">登录</button>
-  <button id="regBtn" style="background:#446">注册（号）</button>
+  <button id="regBtn">注册（号）</button>
   <div class="tip" id="msg"></div>
 </div>
 
