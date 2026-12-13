@@ -2,108 +2,206 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>Iferilu</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+<title>Iferilu 漫画小说站</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;}
-body{
-  background:#f5f2ec;
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  padding:24px;
-  font-family:serif;
-}
-h1{
-  font-size:42px;
-  font-weight:normal;
-  margin-bottom:36px;
-  color:#222;
-}
-input{
-  width:100%;
-  padding:14px 16px;
-  border:1px solid #ddd;
-  border-radius:12px;
-  font-size:16px;
-  margin-bottom:16px;
-  background:#fff;
-}
-.remember-row{
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  margin-bottom:24px;
-}
-.remember-row label{
-  color:#444;
-  font-size:15px;
-}
-button{
-  width:100%;
-  padding:15px;
-  border:none;
-  border-radius:12px;
-  background:#222;
-  color:#fff;
-  font-size:17px;
-}
-.tip{
-  margin-top:16px;
-  color:#b84444;
-  font-size:15px;
-}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui, sans-serif}
+body{background:#121212;color:#eee;min-height:100vh}
+header{background:#1f1f1f;padding:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
+.logo{font-weight:bold;font-size:18px;color:#fff}
+.nav a{color:#ddd;text-decoration:none;margin:0 8px}
+.nav a.active{color:#7cf}
+.container{padding:16px;max-width:720px;margin:0 auto}
+.card{background:#1e1e1e;border-radius:12px;padding:16px;margin-bottom:14px}
+.btn{display:inline-block;background:#36a;color:#fff;border:none;padding:10px 16px;border-radius:8px;text-decoration:none;margin:4px 2px;cursor:pointer;font-size:15px}
+.btn.secondary{background:#444}
+.btn.danger{background:#a33}
+input,textarea,select{width:100%;padding:10px;border-radius:8px;border:none;margin:6px 0;font-size:15px;background:#2a2a2a;color:#fff}
+.avatar-wrap{width:90px;height:90px;border-radius:50%;overflow:hidden;margin:0 auto 10px;cursor:pointer;border:2px solid #555}
+.avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.avatar-input{display:none}
+.identity-tag{color:#aaa;font-size:14px;margin:6px 0}
+.hidden{display:none !important}
+.comic-img{max-width:100%;touch-action:manipulation}
+.page-viewer{overflow:auto}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:9px;display:none;z-index:999}
 </style>
 </head>
 <body>
-<h1>Iferilu</h1>
-<input id="email" placeholder="邮箱">
-<input id="pwd" type="password" placeholder="密码">
-<div class="remember-row">
-  <input type="checkbox" id="remember">
-  <label for="remember">记住账号密码</label>
+<header>
+  <div class="logo">Iferilu</div>
+  <div class="nav">
+    <a href="#home">首页</a>
+    <a href="#mine">我的</a>
+  </div>
+</header>
+<div class="container">
+  <div id="page-login" class="card">
+    <h3>登录</h3>
+    <input id="loginUser" placeholder="账号">
+    <input id="loginPwd" type="password" placeholder="密码">
+    <button class="btn" onclick="doLogin()">登录</button>
+  </div>
+
+  <div id="page-home" class="hidden">
+    <div class="card">
+      <h3>作品列表</h3>
+      <div id="bookList"></div>
+    </div>
+  </div>
+
+  <div id="page-mine" class="hidden">
+    <div class="card" style="text-align:center">
+      <div class="avatar-wrap" onclick="triggerAvatar()">
+        <img id="avatarImg" src="" alt="头像">
+      </div>
+      <input type="file" id="avatarInput" class="avatar-input" accept="image/*">
+      <div id="userName"></div>
+      <div id="identityText" class="identity-tag"></div>
+      <div style="margin-top:12px">
+        <button id="btnManage" class="btn" onclick="gotoManage()">管理后台</button>
+        <button class="btn secondary" onclick="logout()">退出登录</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-manage" class="hidden">
+    <div class="card">
+      <h3>管理后台（编辑）</h3>
+      <p>读者账号无法进入此页面</p>
+      <input id="bookName" placeholder="作品名称">
+      <textarea id="bookDesc" placeholder="简介"></textarea>
+      <button class="btn" onclick="addBook()">新建作品</button>
+      <div id="manageBookList" style="margin-top:14px"></div>
+    </div>
+  </div>
 </div>
-<button id="loginBtn">登 录</button>
-<div class="tip" id="msg"></div>
+<div id="toast"></div>
 
 <script>
-const SUPABASE_URL = "https://bacbofebtvwsjefpnrvt.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_vMBCeIHqrXWKtU8B-29lIw_oe-vs-HYsb";
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const msg = document.getElementById('msg');
-const emailIn = document.getElementById('email');
-const pwdIn = document.getElementById('pwd');
-const rememberCheck = document.getElementById('remember');
+// ========== 账号配置 ==========
+const userConfig = {
+  "Iferilu": {pwd:"WenWen54188", role:"editor"},
+  "lisianthus": {pwd:"mj0310", role:"reader"}
+};
+let currentUser = null;
 
-// 读取本地记住的账号
-if(localStorage.getItem("saveEmail")){
-  emailIn.value = localStorage.getItem("saveEmail");
-  rememberCheck.checked = true;
+// 头像文件选择框（全局唯一，修复二次点击失效）
+const avatarInput = document.getElementById("avatarInput");
+avatarInput.onchange = handleAvatarSelect;
+
+function triggerAvatar(){
+  avatarInput.value = ""; // 核心修复：每次打开前清空，取消后可重复点开
+  avatarInput.click();
+}
+function handleAvatarSelect(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    const dataUrl = ev.target.result;
+    document.getElementById("avatarImg").src = dataUrl;
+    saveAvatar(dataUrl);
+  }
+  reader.readAsDataURL(file);
 }
 
-(async function(){
-  const {data:{session}} = await supabase.auth.getSession();
-  if(session) location.href="./home.html";
-})();
+// 本地存储封装
+function getStorage(key){
+  try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+}
+function setStorage(key, val){
+  localStorage.setItem(key, JSON.stringify(val));
+}
 
-document.getElementById('loginBtn').onclick = async function(){
-  const email = emailIn.value.trim();
-  const pwd = pwdIn.value.trim();
-  // 记住账号逻辑
-  if(rememberCheck.checked){
-    localStorage.setItem("saveEmail",email);
-  }else{
-    localStorage.removeItem("saveEmail");
+function getAvatarKey(uname){return "avatar_"+uname}
+function saveAvatar(src){
+  if(!currentUser) return;
+  setStorage(getAvatarKey(currentUser), src);
+}
+function loadAvatar(uname){
+  return localStorage.getItem(getAvatarKey(uname)) || "";
+}
+
+function showToast(txt){
+  const t = document.getElementById("toast");
+  t.innerText = txt;
+  t.style.display="block";
+  setTimeout(()=>t.style.display="none",1600);
+}
+
+// 页面切换
+function showPage(id){
+  ["page-login","page-home","page-mine","page-manage"].forEach(p=>{
+    document.getElementById(p).classList.add("hidden");
+  })
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function doLogin(){
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPwd").value.trim();
+  if(!userConfig[u] || userConfig[u].pwd!==p){
+    showToast("账号或密码错误");return;
   }
-  const {error} = await supabase.auth.signInWithPassword({email, password:pwd});
-  if(error) msg.innerText = "账号或密码错误";
-  else location.href="./home.html";
-};
+  currentUser = u;
+  setStorage("lastLogin", u);
+  refreshMine();
+  showPage("page-home");
+  showToast("登录成功："+u);
+}
+
+function refreshMine(){
+  const info = userConfig[currentUser];
+  document.getElementById("userName").innerText = currentUser;
+  document.getElementById("identityText").innerText = info.role==="editor" ? "编辑 · 可上传内容" : "读者 · 仅阅读";
+  document.getElementById("btnManage").classList.toggle("hidden", info.role!=="editor");
+  const av = loadAvatar(currentUser);
+  document.getElementById("avatarImg").src = av || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23444' width='100' height='100'/%3E%3Ccircle cx='50' cy='38' r='16' fill='%23888'/%3E%3Cpath d='M50 60 A22 22 0 0 1 72 82 H28 A22 22 0 0 1 50 60' fill='%23888'/%3E%3C/svg%3E";
+}
+
+function gotoManage(){
+  if(userConfig[currentUser].role !== "editor"){
+    showToast("读者账号只能阅读");
+    return;
+  }
+  showPage("page-manage");
+}
+
+function logout(){
+  currentUser = null;
+  localStorage.removeItem("lastLogin");
+  showPage("page-login");
+}
+
+// 作品简易存储
+function getBooks(){
+  return getStorage("bookList") || [];
+}
+function saveBooks(arr){
+  setStorage("bookList", arr);
+}
+function addBook(){
+  const name = document.getElementById("bookName").value.trim();
+  const desc = document.getElementById("bookDesc").value.trim();
+  if(!name){showToast("名称不能为空");return}
+  const list = getBooks();
+  list.push({name, desc, chapters:[]});
+  saveBooks(list);
+  showToast("新建成功");
+}
+
+// 自动恢复上次登录
+(function init(){
+  const last = getStorage("lastLogin");
+  if(last && userConfig[last]){
+    currentUser = last;
+    refreshMine();
+    showPage("page-home");
+  }else{
+    showPage("page-login");
+  }
+})();
 </script>
 </body>
 </html>
