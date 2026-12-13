@@ -181,6 +181,15 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 .tipbox{font-size:12px;color:var(--muted);line-height:1.7;background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(25,24,23,.92);color:#fff;font-size:13px;padding:10px 18px;border-radius:22px;z-index:400;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%;text-align:center}
 .toast.show{opacity:1}
+
+/* ===== 稳定底部标签栏：整页不滚动，只有内容区滚动 ===== */
+html,body{height:100%}
+body{overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column}
+#app.hidden{display:none!important}
+#app > .wrap{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.tabbar{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto;padding-bottom:env(safe-area-inset-bottom)}
+.topbar{position:relative;top:auto}
 </style>
 </head>
 <body>
@@ -193,7 +202,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
     <label class="remember"><input type="checkbox" id="rem"><span>记住账号密码</span></label>
     <button class="btn-main" onclick="doLogin()">登 录</button>
     <p class="err" id="err"></p>
-    <p class="ver">v9 · 加载优化</p>
+    <p class="ver">v11 · 修复点击/滑动</p>
   </div>
 </div>
 
@@ -283,7 +292,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
   </nav>
 </div>
 
-<div id="detail">
+<div id="detail" class="detail">
   <div class="dhead">
     <button class="back" onclick="closeDetail()">‹</button>
     <span class="dt">作品详情</span>
@@ -313,7 +322,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
   <div class="dfoot"><button onclick="continueRead()" id="dContinueBtn">开始阅读</button></div>
 </div>
 
-<div id="reader">
+<div id="reader" class="reader">
   <div class="rhead">
     <button class="rback" onclick="closeReader()">‹</button>
     <span class="rtitle" id="rTitle">作品</span>
@@ -327,7 +336,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
   <button class="immbtn" id="immBtn" onclick="toggleImm()">沉浸阅读</button>
 </div>
 
-<div id="admin">
+<div id="admin" class="sheet">
   <div class="ahead">
     <button class="rback" style="color:#191817" onclick="closeAdmin()">‹</button>
     <span class="atitle" id="aTitle">管理后台</span>
@@ -906,7 +915,9 @@ function go(view){
   if (view === "cat") setCat(cat);
   if (view === "fav") renderFav();
   if (view === "me") renderMe();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  const sc = document.querySelector("#app > .wrap");
+  if (sc) sc.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo(0, 0);
 }
 
 function openDetail(id){
@@ -1576,9 +1587,9 @@ function sanitizeForExport(html){
   let h = html;
   h = h.replace(/<div\s+id="loginView"[^>]*>/, '<div id="loginView">');
   h = h.replace(/<div\s+id="app"[^>]*>/, '<div id="app" class="hidden">');
-  h = h.replace(/<div\s+id="detail"[^>]*>/, '<div id="detail">');
-  h = h.replace(/<div\s+id="reader"[^>]*>/, '<div id="reader">');
-  h = h.replace(/<div\s+id="admin"[^>]*>/, '<div id="admin">');
+  h = h.replace(/<div\s+id="detail"[^>]*>/, '<div id="detail" class="detail">');
+  h = h.replace(/<div\s+id="reader"[^>]*>/, '<div id="reader" class="reader">');
+  h = h.replace(/<div\s+id="admin"[^>]*>/, '<div id="admin" class="sheet">');
   h = h.replace(/<body\b[^>]*>/, '<body>');
   return h;
 }
