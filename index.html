@@ -177,7 +177,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 </head>
 <body style="">
 
-<div id="loginView" class="hidden">
+<div id="loginView">
   <div class="login-inner">
     <div class="brand">Iferilu</div>
     <input class="field" id="u" placeholder="账号" autocomplete="username" autocapitalize="off">
@@ -189,7 +189,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
   </div>
 </div>
 
-<div id="app" class="">
+<div id="app" class="hidden">
   <header class="topbar">
     <div class="top-line">
       <div class="brandline">
@@ -1426,6 +1426,24 @@ function adminReset(){
   toast("已重置为默认模板");
 }
 
+function sanitizeForExport(html){
+  let h = html;
+  // 登录页必须显示
+  h = h.replace(/<div id="loginView"[^>]*>/, '<div id="loginView">');
+  // 站点主体必须隐藏
+  h = h.replace(/<div id="app"[^>]*>/, '<div id="app" class="hidden">');
+  // 关闭可能打开的浮层
+  h = h.replace(/<div id="detail"[^>]*>/, '<div id="detail">');
+  h = h.replace(/<div id="reader"[^>]*>/, '<div id="reader">');
+  h = h.replace(/<div id="admin"[^>]*>/, '<div id="admin">');
+  // 清掉快照里遗留的后台表单内容
+  h = h.replace(/(<div class="a-body" id="aBody">)[\s\S]*?(<\/div>\s*<\/div>\s*<\/div>)/, '$1$2');
+  // 清掉滚动锁与提示条
+  h = h.replace(/<body[^>]*>/, '<body>');
+  h = h.replace(/<div id="toast"[^>]*>[\s\S]*?<\/div>/, '<div id="toast"></div>');
+  return h;
+}
+
 async function buildExportHTML(){
   let src = null;
   try {
@@ -1442,6 +1460,7 @@ async function buildExportHTML(){
     document.body.style.overflow = "";
     src = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   }
+  src = sanitizeForExport(src);
   const json = JSON.stringify(WORKS);
   const re = /\/\*WORKS_START\*\/[\s\S]*?\/\*WORKS_END\*\//;
   if (!re.test(src)) throw new Error("marker missing");
