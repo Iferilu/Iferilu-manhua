@@ -3,104 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Iférilu漫画小说站</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Iferilu</title>
+<link rel="stylesheet" href="./global.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
 body{
-  background:#fff8f0;
   display:flex;
-  flex-direction:column;
   align-items:center;
   justify-content:center;
-  min-height:100vh;
-  padding:20px;
+  padding:18px;
 }
-.box{
-  background:#fff;
-  border-radius:20px;
-  padding:32px 24px;
+.login-card{
   width:100%;
-  max-width:340px;
-  box-shadow:0 4px 16px rgba(180,140,100,0.12);
+  max-width:330px;
 }
-h2{
+.login-card h2{
   text-align:center;
-  margin-bottom:24px;
-  color:#6b4b36;
+  margin-bottom:22px;
   font-weight:500;
 }
-input{
-  width:100%;
-  padding:14px 16px;
-  margin:10px 0;
-  border:1px solid #e8d9cc;
-  border-radius:12px;
-  font-size:16px;
-  background:#fffdfa;
-}
-input:focus{
-  outline:none;
-  border-color:#c9a88c;
-}
-button{
-  width:100%;
-  padding:14px;
-  border:none;
-  border-radius:12px;
-  font-size:16px;
-  margin-top:8px;
-  transition:0.2s;
-}
-#loginBtn{
-  background:#d4a886;
-  color:white;
-}
-#regBtn{
-  background:#e9d8c9;
-  color:#704f38;
-}
-.tip{
-  color:#94745c;
-  font-size:14px;
+.msg-tip{
+  margin-top:14px;
   text-align:center;
-  margin-top:16px;
+  font-size:14px;
+  color:#907159;
 }
 </style>
 </head>
 <body>
-<div class="box">
-  <h2>登录</h2>
+<div class="card login-card">
+  <h2>Iferilu</h2>
   <input id="email" placeholder="邮箱">
   <input id="pwd" type="password" placeholder="密码">
-  <button id="loginBtn">登录</button>
-  <button id="regBtn">注册（号）</button>
-  <div class="tip" id="msg"></div>
+  <button class="btn-primary" id="loginBtn">登录</button>
+  <button class="btn-second" id="regBtn">注册账号</button>
+  <div class="msg-tip" id="msg"></div>
 </div>
 
 <script>
 const SUPABASE_URL = "https://bacbofebtvwsjefpnrvt.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_ANON_KEY = "sb_publishable_vMBCeIHqrXWKtU8B-29lIw_oe-vs-HYsb";
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const msg = document.getElementById('msg');
 
-const msgDom = document.getElementById("msg");
-const loginBtn = document.getElementById("loginBtn");
-const regBtn = document.getElementById("regBtn");
+(async function(){
+  const {data:{session}} = await supabase.auth.getSession();
+  if(session) location.href="./home.html";
+})();
 
-loginBtn.onclick = async ()=>{
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("pwd").value;
-  const {error} = await supabase.auth.signInWithPassword({email,password});
-  if(error) msgDom.innerText = error.message;
-  else location.href = "./home.html";
-}
-regBtn.onclick = async ()=>{
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("pwd").value;
-  const {error} = await supabase.auth.signUp({email,password});
-  if(error) msgDom.innerText = error.message;
-  else msgDom.innerText = "注册成功，请去邮箱验证";
-}
+document.getElementById('loginBtn').onclick = async function(){
+  const email = document.getElementById('email').value.trim();
+  const pwd = document.getElementById('pwd').value.trim();
+  const {error} = await supabase.auth.signInWithPassword({email, password:pwd});
+  if(error) msg.innerText = error.message;
+  else location.href="./home.html";
+};
+document.getElementById('regBtn').onclick = async function(){
+  const email = document.getElementById('email').value.trim();
+  const pwd = document.getElementById('pwd').value.trim();
+  const {error} = await supabase.auth.signUp({email, password:pwd});
+  if(error) msg.innerText = error.message;
+  else msg.innerText = "注册成功，请前往邮箱完成验证";
+};
 </script>
 </body>
 </html>
