@@ -193,7 +193,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
     <label class="remember"><input type="checkbox" id="rem"><span>记住账号密码</span></label>
     <button class="btn-main" onclick="doLogin()">登 录</button>
     <p class="err" id="err"></p>
-    <p class="ver">v8 · 沉浸阅读</p>
+    <p class="ver">v9 · 加载优化</p>
   </div>
 </div>
 
@@ -353,11 +353,12 @@ const USERS = {
   "lisianthus": { pw: "mj0310",      role: "reader" },
   "Iferilu"   : { pw: "WenWen54188", role: "editor" }
 };
-let AVATARS = /*AVA_START*/{"Iferilu":"img/avatar_Iferilu.jpg"}/*AVA_END*/;
+let AVATARS = /*AVA_START*/{"Iferilu": "img/avatar_Iferilu.webp"}/*AVA_END*/;
 
 function roleOf(u){ return (USERS[u] && USERS[u].role) || "reader"; }
 function isEditor(){ return roleOf(user) === "editor"; }
-let WORKS = /*WORKS_START*/[{"id": "m1", "title": "如何踏上女主角的花路（大女主飒飒飒）", "author": "没找到", "type": "manga", "cls": "c1", "cover": "img/w_m1_cover.jpg", "updated": true, "tags": ["韩漫"], "desc": "", "chapters": [{"title": "第一章 穿进男频小说", "type": "manga", "mode": "webtoon", "pages": ["img/w_m1_c1_p1.jpg", "img/w_m1_c1_p2.jpg"]}, {"title": "第二章 孤儿", "type": "manga", "mode": "webtoon", "pages": ["img/w_m1_c2_p1.jpg"]}, {"title": "第三章 觉醒能力", "type": "manga", "mode": "webtoon", "pages": ["img/w_m1_c3_p1.jpg"]}, {"title": "小说", "type": "novel", "text": ""}]}, {"id": "m2", "title": "一本漫画", "author": "iferilu", "type": "manga", "cls": "c2", "cover": "", "updated": true, "tags": ["漫画"], "desc": "", "chapters": [{"title": "", "type": "manga", "mode": "webtoon", "pages": ["", ""]}, {"title": "", "type": "manga", "mode": "webtoon", "pages": ["", ""]}]}, {"id": "m3", "title": "一本漫画", "author": "iferilu", "type": "manga", "cls": "c3", "cover": "", "updated": false, "tags": ["漫画"], "desc": "", "chapters": [{"title": "", "type": "manga", "mode": "webtoon", "pages": ["", ""]}]}, {"id": "n1", "title": "一本小说", "author": "iferilu", "type": "novel", "cls": "c4", "cover": "", "updated": true, "tags": ["小说"], "desc": "", "chapters": [{"title": "", "type": "novel", "text": "（这里粘贴小说正文）\n\n第一段……\n\n第二段……"}]}, {"id": "n2", "title": "一本小说", "author": "iferilu", "type": "novel", "cls": "c5", "cover": "", "updated": false, "tags": ["小说"], "desc": "", "chapters": [{"title": "", "type": "novel", "text": "（这里粘贴小说正文）"}]}, {"id": "w1797156234110", "title": "坤坤", "author": "iferilu", "type": "manga", "cls": "c1", "cover": "img/w_w1797156234110_cover.jpg", "updated": false, "tags": ["漫画"], "desc": "", "chapters": [{"title": "", "type": "manga", "mode": "webtoon", "pages": []}]}]/*WORKS_END*/;
+let WORKS = /*WORKS_START*/[{"id": "m1", "title": "如何踏上女主角的花路（大女主飒飒飒）", "author": "没找到", "type": "manga", "cls": "c1", "cover": "img/w_m1_cover.webp", "updated": true, "tags": ["韩漫"], "desc": "", "chapters": [{"title": "第一章 穿进男频小说", "type": "manga", "mode": "webtoon", "pages": ["img/w_m1_c1_p1_01.webp", "img/w_m1_c1_p1_02.webp", "img/w_m1_c1_p1_03.webp", "img/w_m1_c1_p1_04.webp", "img/w_m1_c1_p1_05.webp", "img/w_m1_c1_p1_06.webp", "img/w_m1_c1_p1_07.webp", "img/w_m1_c1_p1_08.webp", "img/w_m1_c1_p1_09.webp", "img/w_m1_c1_p1_10.webp", "img/w_m1_c1_p2_01.webp", "img/w_m1_c1_p2_02.webp", "img/w_m1_c1_p2_03.webp"]}, {"title": "第二章 孤儿", "type": "manga", "mode": "webtoon", "pages": ["img/w_m1_c2_p1_01.webp", "img/w_m1_c2_p1_02.webp", "img/w_m1_c2_p1_03.webp", "img/w_m1_c2_p1_04.webp", "img/w_m1_c2_p1_05.webp", "img/w_m1_c2_p1_06.webp", "img/w_m1_c2_p1_07.webp", "img/w_m1_c2_p1_08.webp", "img/w_m1_c2_p1_09.webp", "img/w_m1_c2_p1_10.webp", "img/w_m1_c2_p1_11.webp", "img/w_m1_c2_p1_12.webp", "img/w_m1_c2_p1_13.webp", "img/w_m1_c2_p1_14.webp"]}, {"title": "第三章 觉醒能力", "type": "manga", "mode": "webtoon", "pages": ["img/w_m1_c3_p1_01.webp", "img/w_m1_c3_p1_02.webp", "img/w_m1_c3_p1_03.webp", "img/w_m1_c3_p1_04.webp", "img/w_m1_c3_p1_05.webp", "img/w_m1_c3_p1_06.webp", "img/w_m1_c3_p1_07.webp", "img/w_m1_c3_p1_08.webp", "img/w_m1_c3_p1_09.webp", "img/w_m1_c3_p1_10.webp", "img/w_m1_c3_p1_11.webp", "img/w_m1_c3_p1_12.webp", "img/w_m1_c3_p1_13.webp", "img/w_m1_c3_p1_14.webp"]}, {"title": "小说", "type": "novel", "text": ""}]}, {"id": "m2", "title": "一本漫画", "author": "iferilu", "type": "manga", "cls": "c2", "cover": "", "updated": true, "tags": ["漫画"], "desc": "", "chapters": [{"title": "", "type": "manga", "mode": "webtoon", "pages": ["", ""]}, {"title": "", "type": "manga", "mode": "webtoon", "pages": ["", ""]}]}, {"id": "m3", "title": "一本漫画", "author": "iferilu", "type": "manga", "cls": "c3", "cover": "", "updated": false, "tags": ["漫画"], "desc": "", "chapters": [{"title": "", "type": "manga", "mode": "webtoon", "pages": ["", ""]}]}, {"id": "n1", "title": "一本小说", "author": "iferilu", "type": "novel", "cls": "c4", "cover": "", "updated": true, "tags": ["小说"], "desc": "", "chapters": [{"title": "", "type": "novel", "text": "（这里粘贴小说正文）\n\n第一段……\n\n第二段……"}]}, {"id": "n2", "title": "一本小说", "author": "iferilu", "type": "novel", "cls": "c5", "cover": "", "updated": false, "tags": ["小说"], "desc": "", "chapters": [{"title": "", "type": "novel", "text": "（这里粘贴小说正文）"}]}, {"id": "w1797156234110", "title": "坤坤", "author": "iferilu", "type": "manga", "cls": "c1", "cover": "img/w_w1797156234110_cover.webp", "updated": false, "tags": ["漫画"], "desc": "", "chapters": [{"title": "", "type": "manga", "mode": "webtoon", "pages": []}]}]/*WORKS_END*/;
+const WORKS_TAG = "2026-12-13-lite2";
 const DEFAULT_WORKS = JSON.parse(JSON.stringify(WORKS));
 
 /* ===== 本地数据存储（IndexedDB，失败自动降级） ===== */
@@ -393,6 +394,8 @@ async function idbSet(k, v){
   } catch(e){ return false; }
 }
 async function loadWorksFromStore(){
+  const tag = await idbGet("works_tag");
+  if (tag !== (typeof WORKS_TAG === "string" ? WORKS_TAG : "")) return;
   const raw = await idbGet("works");
   if (!raw) return;
   try {
@@ -400,7 +403,10 @@ async function loadWorksFromStore(){
     if (Array.isArray(arr) && arr.length) { WORKS.length = 0; arr.forEach(w => WORKS.push(w)); }
   } catch(e){}
 }
-function saveWorksToStore(){ return idbSet("works", JSON.stringify(WORKS)); }
+function saveWorksToStore(){
+  idbSet("works_tag", typeof WORKS_TAG === "string" ? WORKS_TAG : "");
+  return idbSet("works", JSON.stringify(WORKS));
+}
 
 const BANNERS = [
   { cls: "c1", tag: "NEW",  text: "《一本漫画》<br>第 3 话 已更新" },
@@ -1003,7 +1009,7 @@ function openChapter(i){
       if (src) {
         const img = document.createElement("img");
         img.className = "wtImg";
-        img.loading = k < 3 ? "eager" : "lazy";
+        img.loading = k < 1 ? "eager" : "lazy";
         img.decoding = "async";
         img.src = src;
         wrap.appendChild(img);
