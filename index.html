@@ -59,7 +59,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 .more{font-size:13px;color:var(--muted);padding:4px}
 .hscroll{display:flex;gap:11px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
-.hitem{flex:0 0 106px}
+.hitem{flex:0 0 106px;min-width:0;max-width:106px}
 .hitem .name{font-size:13px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 11px}
 .card{cursor:pointer}
@@ -190,6 +190,11 @@ body{overflow:hidden}
 #app > .wrap{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .tabbar{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto;padding-bottom:0}
 .topbar{position:relative;top:auto}
+.hitem .cover{width:106px;max-width:106px!important}
+.hitem .cover img{width:100%!important;height:100%!important;object-fit:cover!important}
+.card{min-width:0}
+.card .cover{max-width:100%!important}
+.grid,.hscroll{min-width:0}
 </style>
 </head>
 <body>
@@ -202,7 +207,7 @@ body{overflow:hidden}
     <label class="remember"><input type="checkbox" id="rem"><span>记住账号密码</span></label>
     <button class="btn-main" onclick="doLogin()">登 录</button>
     <p class="err" id="err"></p>
-    <p class="ver">v14 · 底栏无留白</p>
+    <p class="ver">v15 · 封面尺寸统一</p>
   </div>
 </div>
 
