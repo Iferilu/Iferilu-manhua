@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的 | Iférilu漫画小说站</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+body{background:#f4f4f6;padding:16px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid #ddd}
+.back{color:#333;text-decoration:none;font-size:18px}
+.avatar-wrap{text-align:center;margin:20px 0}
+#avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;border:2px solid #ddd}
+#avatarBtn{margin-top:8px;padding:6px 12px;border:none;border-radius:8px;background:#333;color:#fff}
+input[type=file]{display:none}
+.info{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 6px #00000010}
+.logout{width:100%;padding:10px;border:none;border-radius:10px;background:#c84444;color:#fff;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="./home.html">← 返回主页</a>
+  <h2>个人中心</h2>
+</header>
+
+<div class="avatar-wrap">
+  <img id="avatar" src="" alt="头像">
+  <br>
+  <button id="avatarBtn">更换头像</button>
+  <!-- 全局唯一文件选择框，只创建一次 -->
+  <input id="fileInput" type="file" accept="image/*">
+</div>
+
+<div class="info">邮箱：<span id="userEmail"></span></div>
+<button class="logout" onclick="logout()">退出登录</button>
+
+<script>
+const SUPABASE_URL = "https://bacbofebtvwsjefpnrvt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_vMBCeIHqrXWKtU8B-29lIw_oe-vs-HYsb";
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const fileInput = document.getElementById("fileInput");
+const avatarBtn = document.getElementById("avatarBtn");
+const avatarImg = document.getElementById("avatar");
+
+(async function(){
+  const {data:{session}} = await supabase.auth.getSession();
+  if(!session){ location.href="./index.html"; return; }
+  document.getElementById("userEmail").innerText = session.user.email;
+  // 读取本地存的头像
+  const localAvatar = localStorage.getItem("userAvatar");
+  if(localAvatar) avatarImg.src = localAvatar;
+})()
+
+// 核心修复：每次点击前清空value，复用同一个input，不会堆积旧框
+avatarBtn.onclick = function(){
+  fileInput.value = "";
+  fileInput.click();
+}
+
+fileInput.onchange = function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const src = ev.target.result;
+    avatarImg.src = src;
+    localStorage.setItem("userAvatar", src);
+  }
+  reader.readAsDataURL(file);
+}
+
+async function logout(){
+  await supabase.auth.signOut();
+  location.href="./index.html";
+}
+</script>
+</body>
+</html>
