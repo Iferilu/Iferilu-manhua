@@ -92,8 +92,8 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 .avatar.editable{cursor:pointer}
 .logout{width:100%;margin-top:18px;padding:14px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:14px;color:var(--red)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;color:var(--muted);font-size:10.5px}
-.tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;height:46px;color:var(--muted);font-size:0}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:#191817}
 .detail{position:fixed;top:0;left:0;right:0;bottom:0;z-index:150;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.22,.61,.36,1)}
 .detail.show{transform:translateY(0)}
@@ -202,7 +202,7 @@ body{overflow:hidden}
     <label class="remember"><input type="checkbox" id="rem"><span>记住账号密码</span></label>
     <button class="btn-main" onclick="doLogin()">登 录</button>
     <p class="err" id="err"></p>
-    <p class="ver">v12 · 底栏贴底更紧凑</p>
+    <p class="ver">v13 · 底栏纯图标</p>
   </div>
 </div>
 
