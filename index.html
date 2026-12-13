@@ -207,7 +207,7 @@ body{overflow:hidden}
     <label class="remember"><input type="checkbox" id="rem"><span>记住账号密码</span></label>
     <button class="btn-main" onclick="doLogin()">登 录</button>
     <p class="err" id="err"></p>
-    <p class="ver">v15 · 封面尺寸统一</p>
+    <p class="ver">v16 · 长图自动切段</p>
   </div>
 </div>
 
@@ -371,7 +371,7 @@ let AVATARS = /*AVA_START*/{"Iferilu":"img/avatar_Iferilu.jpg"}/*AVA_END*/;
 
 function roleOf(u){ return (USERS[u] && USERS[u].role) || "reader"; }
 function isEditor(){ return roleOf(user) === "editor"; }
-let WORKS = /*WORKS_START*/[{"id":"m1","title":"如何踏上女主角的花路（大女主飒飒飒）","author":"没找到","type":"manga","cls":"c1","cover":"img/w_m1_cover.webp","updated":true,"tags":["韩漫"],"desc":"","chapters":[{"title":"第一章 穿进男频小说","type":"manga","mode":"webtoon","pages":["img/w_m1_c1_p1_01.webp","img/w_m1_c1_p1_02.webp","img/w_m1_c1_p1_03.webp","img/w_m1_c1_p1_04.webp","img/w_m1_c1_p1_05.webp","img/w_m1_c1_p1_06.webp","img/w_m1_c1_p1_07.webp","img/w_m1_c1_p1_08.webp","img/w_m1_c1_p1_09.webp","img/w_m1_c1_p1_10.webp","img/w_m1_c1_p2_01.webp","img/w_m1_c1_p2_02.webp","img/w_m1_c1_p2_03.webp"]},{"title":"第二章 孤儿","type":"manga","mode":"webtoon","pages":["img/w_m1_c2_p1_01.webp","img/w_m1_c2_p1_02.webp","img/w_m1_c2_p1_03.webp","img/w_m1_c2_p1_04.webp","img/w_m1_c2_p1_05.webp","img/w_m1_c2_p1_06.webp","img/w_m1_c2_p1_07.webp","img/w_m1_c2_p1_08.webp","img/w_m1_c2_p1_09.webp","img/w_m1_c2_p1_10.webp","img/w_m1_c2_p1_11.webp","img/w_m1_c2_p1_12.webp","img/w_m1_c2_p1_13.webp","img/w_m1_c2_p1_14.webp"]},{"title":"第三章 觉醒能力","type":"manga","mode":"webtoon","pages":["img/w_m1_c3_p1_01.webp","img/w_m1_c3_p1_02.webp","img/w_m1_c3_p1_03.webp","img/w_m1_c3_p1_04.webp","img/w_m1_c3_p1_05.webp","img/w_m1_c3_p1_06.webp","img/w_m1_c3_p1_07.webp","img/w_m1_c3_p1_08.webp","img/w_m1_c3_p1_09.webp","img/w_m1_c3_p1_10.webp","img/w_m1_c3_p1_11.webp","img/w_m1_c3_p1_12.webp","img/w_m1_c3_p1_13.webp","img/w_m1_c3_p1_14.webp"]},{"title":"第四章 烧钱技能","type":"manga","mode":"webtoon","pages":["img/w_m1_c4_p1.jpg"]},{"title":"第五章 我也有金手指！","type":"manga","mode":"page","pages":["img/w_m1_c5_p1.jpg"]},{"title":"第六章 培养队友","type":"manga","mode":"webtoon","pages":["img/w_m1_c6_p1.jpg"]},{"title":"小说","type":"novel","text":""}]},{"id":"m2","title":"一本漫画","author":"iferilu","type":"manga","cls":"c2","cover":"","updated":true,"tags":["漫画"],"desc":"","chapters":[{"title":"","type":"manga","mode":"webtoon","pages":[]},{"title":"","type":"manga","mode":"webtoon","pages":[]}]},{"id":"m3","title":"一本漫画","author":"iferilu","type":"manga","cls":"c3","cover":"","updated":false,"tags":["漫画"],"desc":"","chapters":[{"title":"","type":"manga","mode":"webtoon","pages":[]}]},{"id":"n1","title":"一本小说","author":"iferilu","type":"novel","cls":"c4","cover":"","updated":true,"tags":["小说"],"desc":"","chapters":[{"title":"","type":"novel","text":"（这里粘贴小说正文）\n\n第一段……\n\n第二段……"}]},{"id":"n2","title":"一本小说","author":"iferilu","type":"novel","cls":"c5","cover":"","updated":false,"tags":["小说"],"desc":"","chapters":[{"title":"","type":"novel","text":"（这里粘贴小说正文）"}]},{"id":"w1797156234110","title":"坤坤","author":"iferilu","type":"manga","cls":"c1","cover":"img/w_w1797156234110_cover.webp","updated":false,"tags":["漫画"],"desc":"","chapters":[{"title":"","type":"manga","mode":"webtoon","pages":[]}]}]/*WORKS_END*/;
+let WORKS = /*WORKS_START*/[{"id":"m1","title":"如何踏上女主角的花路（大女主飒飒飒）","author":"没找到","type":"manga","cls":"c1","cover":"img/w_m1_cover.webp","updated":true,"tags":["韩漫"],"desc":"","chapters":[{"title":"第一章 穿进男频小说","type":"manga","mode":"webtoon","pages":["img/w_m1_c1_p1_01.webp","img/w_m1_c1_p1_02.webp","img/w_m1_c1_p1_03.webp","img/w_m1_c1_p1_04.webp","img/w_m1_c1_p1_05.webp","img/w_m1_c1_p1_06.webp","img/w_m1_c1_p1_07.webp","img/w_m1_c1_p1_08.webp","img/w_m1_c1_p1_09.webp","img/w_m1_c1_p1_10.webp","img/w_m1_c1_p2_01.webp","img/w_m1_c1_p2_02.webp","img/w_m1_c1_p2_03.webp"]},{"title":"第二章 孤儿","type":"manga","mode":"webtoon","pages":["img/w_m1_c2_p1_01.webp","img/w_m1_c2_p1_02.webp","img/w_m1_c2_p1_03.webp","img/w_m1_c2_p1_04.webp","img/w_m1_c2_p1_05.webp","img/w_m1_c2_p1_06.webp","img/w_m1_c2_p1_07.webp","img/w_m1_c2_p1_08.webp","img/w_m1_c2_p1_09.webp","img/w_m1_c2_p1_10.webp","img/w_m1_c2_p1_11.webp","img/w_m1_c2_p1_12.webp","img/w_m1_c2_p1_13.webp","img/w_m1_c2_p1_14.webp"]},{"title":"第三章 觉醒能力","type":"manga","mode":"webtoon","pages":["img/w_m1_c3_p1_01.webp","img/w_m1_c3_p1_02.webp","img/w_m1_c3_p1_03.webp","img/w_m1_c3_p1_04.webp","img/w_m1_c3_p1_05.webp","img/w_m1_c3_p1_06.webp","img/w_m1_c3_p1_07.webp","img/w_m1_c3_p1_08.webp","img/w_m1_c3_p1_09.webp","img/w_m1_c3_p1_10.webp","img/w_m1_c3_p1_11.webp","img/w_m1_c3_p1_12.webp","img/w_m1_c3_p1_13.webp","img/w_m1_c3_p1_14.webp"]},{"title":"第四章 烧钱技能","type":"manga","mode":"webtoon","pages":["img/w_m1_c4_p1_01.webp", "img/w_m1_c4_p1_02.webp", "img/w_m1_c4_p1_03.webp", "img/w_m1_c4_p1_04.webp", "img/w_m1_c4_p1_05.webp", "img/w_m1_c4_p1_06.webp", "img/w_m1_c4_p1_07.webp", "img/w_m1_c4_p1_08.webp", "img/w_m1_c4_p1_09.webp", "img/w_m1_c4_p1_10.webp", "img/w_m1_c4_p1_11.webp", "img/w_m1_c4_p1_12.webp", "img/w_m1_c4_p1_13.webp"]},{"title":"第五章 我也有金手指！","type":"manga","mode":"page","pages":["img/w_m1_c5_p1_01.webp", "img/w_m1_c5_p1_02.webp", "img/w_m1_c5_p1_03.webp", "img/w_m1_c5_p1_04.webp", "img/w_m1_c5_p1_05.webp", "img/w_m1_c5_p1_06.webp", "img/w_m1_c5_p1_07.webp", "img/w_m1_c5_p1_08.webp", "img/w_m1_c5_p1_09.webp", "img/w_m1_c5_p1_10.webp", "img/w_m1_c5_p1_11.webp", "img/w_m1_c5_p1_12.webp", "img/w_m1_c5_p1_13.webp", "img/w_m1_c5_p1_14.webp"]},{"title":"第六章 培养队友","type":"manga","mode":"webtoon","pages":["img/w_m1_c6_p1_01.webp", "img/w_m1_c6_p1_02.webp", "img/w_m1_c6_p1_03.webp", "img/w_m1_c6_p1_04.webp", "img/w_m1_c6_p1_05.webp", "img/w_m1_c6_p1_06.webp", "img/w_m1_c6_p1_07.webp", "img/w_m1_c6_p1_08.webp", "img/w_m1_c6_p1_09.webp", "img/w_m1_c6_p1_10.webp", "img/w_m1_c6_p1_11.webp", "img/w_m1_c6_p1_12.webp", "img/w_m1_c6_p1_13.webp", "img/w_m1_c6_p1_14.webp"]},{"title":"小说","type":"novel","text":""}]},{"id":"m2","title":"一本漫画","author":"iferilu","type":"manga","cls":"c2","cover":"","updated":true,"tags":["漫画"],"desc":"","chapters":[{"title":"","type":"manga","mode":"webtoon","pages":[]},{"title":"","type":"manga","mode":"webtoon","pages":[]}]},{"id":"m3","title":"一本漫画","author":"iferilu","type":"manga","cls":"c3","cover":"","updated":false,"tags":["漫画"],"desc":"","chapters":[{"title":"","type":"manga","mode":"webtoon","pages":[]}]},{"id":"n1","title":"一本小说","author":"iferilu","type":"novel","cls":"c4","cover":"","updated":true,"tags":["小说"],"desc":"","chapters":[{"title":"","type":"novel","text":"（这里粘贴小说正文）\n\n第一段……\n\n第二段……"}]},{"id":"n2","title":"一本小说","author":"iferilu","type":"novel","cls":"c5","cover":"","updated":false,"tags":["小说"],"desc":"","chapters":[{"title":"","type":"novel","text":"（这里粘贴小说正文）"}]},{"id":"w1797156234110","title":"坤坤","author":"iferilu","type":"manga","cls":"c1","cover":"img/w_w1797156234110_cover.webp","updated":false,"tags":["漫画"],"desc":"","chapters":[{"title":"","type":"manga","mode":"webtoon","pages":[]}]}]/*WORKS_END*/;
 const WORKS_TAG = "2026-12-13-lite2";
 const DEFAULT_WORKS = JSON.parse(JSON.stringify(WORKS));
 
@@ -1431,11 +1431,11 @@ function adminFillPage(ci, pi){
   pickFiles("image/*", false, async files => {
     if (!files || !files.length) return;
     toast("正在处理这张图…");
-    const d = await compressImage(files[0], 1080, 0.78);
-    if (!d) { toast("这张图读不出来，换一张试试"); return; }
-    c.pages[pi] = d;
+    const segs = await sliceImage(files[0], 1080, 0.76, 2000);
+    if (!segs.length) { toast("这张图读不出来，换一张试试"); return; }
+    c.pages.splice(pi, 1, ...segs);
     renderAdmin();
-    toast("第 " + (pi + 1) + " 张已放好");
+    toast(segs.length > 1 ? ("已切成 " + segs.length + " 段放好，加载更快") : ("第 " + (pi + 1) + " 张已放好"));
   });
 }
 
@@ -1478,6 +1478,44 @@ function pickFiles(accept, multiple, cb){
   };
   if ("oncancel" in inp) { inp.oncancel = () => { inp.value = ""; }; }
   inp.click();
+}
+
+function sliceImage(file, maxW, quality, chunkH){
+  maxW = maxW || 1080; quality = quality || 0.76; chunkH = chunkH || 2000;
+  return new Promise(res => {
+    try {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height;
+        if (!nw || !nh) { URL.revokeObjectURL(url); res([]); return; }
+        let w = nw, h = nh;
+        if (w > maxW) { h = Math.round(nh * maxW / nw); w = maxW; }
+        const k = nw / w;
+        const out = [];
+        const n = Math.max(1, Math.ceil(h / chunkH));
+        for (let i = 0; i < n; i++) {
+          const top = i * chunkH, sh = Math.min(chunkH, h - top);
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = sh;
+          const ctx = cv.getContext("2d");
+          if (!ctx) continue;
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, sh);
+          ctx.drawImage(img, 0, Math.round(top * k), nw, Math.round(sh * k), 0, 0, w, sh);
+          let d = null;
+          try { d = cv.toDataURL("image/webp", quality); } catch(e){ d = null; }
+          if (!d || d.indexOf("data:image/webp") !== 0) {
+            try { d = cv.toDataURL("image/jpeg", quality); } catch(e){ d = null; }
+          }
+          if (d) out.push(d);
+        }
+        URL.revokeObjectURL(url);
+        res(out);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); res([]); };
+      img.src = url;
+    } catch(e){ res([]); }
+  });
 }
 
 function compressImage(file, maxW, quality){
@@ -1530,8 +1568,8 @@ function adminAddPages(ci){
     if (!c.pages) c.pages = [];
     toast("正在处理 " + files.length + " 张…");
     for (const f of files) {
-      const d = await compressImage(f, 1080, 0.78);
-      if (d) c.pages.push(d);
+      const segs = await sliceImage(f, 1080, 0.76, 2000);
+      segs.forEach(function(d){ c.pages.push(d); });
     }
     renderAdmin();
     toast("已添加，本章共 " + c.pages.length + " 页");
