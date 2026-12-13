@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<元 姓名="视口" 内容="宽度=设备宽度，初始比例=1.0">
+<标题>登录 | Iférilu漫画小说站</标题>
+<脚本 src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></脚本>
+<风格>
+*{边缘:0;填充:0;箱体尺寸:边框框;字体系列:system-ui}
+身体{背景:#f4f4f6;显示:弯曲;挠曲方向:column;align-items:center;justify-content:center;height:100vh;padding:20px}
+.盒子{背景：#fff；边界半径:14PX;填充:24PX;width:100%;max-width:340px;box-shadow:0 2px 10px #00000015}
+h2{文本对齐:中心;边缘底部:20PX}
+输入{宽度:100%;填充:12PX;边缘:8PX 0;边界:1PX solid#ddd；border-radius:8px;font-size:16px}
+按钮{宽度:100%;填充:12PX;边界:无;边界半径:8px;background:#222;color：#fff；font-size:16px;margin-top:10px}
+.提示{颜色:#666;字体大小:14PX;文本对齐:中心;上边距:12px}
+</风格>
+</头>
+<身体>
+<其他 班级="框">
+  <h2>登录</h2>
+  <输入 身份标识="电子邮件" 占位符="邮箱">
+  <输入 身份标识="密码" 类型="密码" 占位符="密码">
+  <按钮 身份标识="loginBtn">登录</按钮>
+  <按钮 身份标识="regBtn" 风格="背景:#446">注册（号）</按钮>
+  <其他 班级="提示" 身份标识="消息"></其他>
+</其他>
+
+<脚本>
+Const SUABBASE_URL="https://bacbofebtvwsjefpnrvt.supabase.co"；
+常量电子邮件=文件。getElementById(“电子邮件”)。价值。修剪()；
+Const子基=子基。createClient(SUPABASE_URL，SUPABASE_ANON_KEY)；
+
+Const味精=文档.getelementbyid(“消息”)；
+
+// 自动检测已登录，直接跳主页
+(异步 功能(){
+  Const {数据:{会议}} = 等候 子基.auth.getSession();
+if(会话)location.href="./home.html"；
+})()
+
+文件.getElementById("loginBtn").onclick = async ()=>{ 文件.getElementById{"loginBtn").onclick = async ()=>{ 文件.getElementById{"loginBtn").
+</html>
+Const password=document.getElementById("pwd").value.trim()；
+常量{data，error}=等待supabase.Auth.SignInWithPassword({email，password})；
+  if(error) msg.innerText = error.message;
+else location.href="./home.html"；
+}
+其他
+常量电子邮件=文件。getElementById(“电子邮件”)。价值。修剪()；
+Const password=document.getElementById("pwd").value.trim()；
+Const{data，error}=等待supabase.auth.signUp({email，password})；
+  if(error) msg.innerText = error.message;
+  else msg.innerText="注册成功，去邮箱验证！";
+}
+</脚本>
+>
+>
