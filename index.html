@@ -161,6 +161,9 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 .acover img{width:100%;height:100%;object-fit:cover}
 .pagethumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .pthumb{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/4;background:#f2f0ec}
+.pthumb.pempty{display:flex;align-items:center;justify-content:center;background:#f2eee8;border:1px dashed #cfc7bb}
+.pemptytip{font-size:11px;color:#8b857c;text-align:center;line-height:1.3}
+
 .pthumb img{width:100%;height:100%;object-fit:cover}
 .pthumb .x{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:12px;line-height:20px;text-align:center}
 .pthumb .idx{position:absolute;left:3px;top:3px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:1px 5px;border-radius:4px}
@@ -1146,6 +1149,10 @@ function adminRightAction(){
 function renderAdmin(){
   const body = document.getElementById("aBody");
   const right = document.getElementById("aRight");
+  const prevTop = body ? body.scrollTop : 0;
+  const view = adminEditIdx >= 0 ? "form" : "list";
+  const sameView = (window.__adminView || "list") === view;
+  window.__adminView = view;
   if (adminEditIdx >= 0) {
     document.getElementById("aTitle").textContent = "编辑作品";
     right.textContent = "完成";
@@ -1155,7 +1162,7 @@ function renderAdmin(){
     right.textContent = "关闭";
     body.innerHTML = adminListHTML();
   }
-  body.scrollTop = 0;
+  body.scrollTop = sameView ? prevTop : 0;
 }
 
 function adminListHTML(){
@@ -1247,13 +1254,13 @@ function chapHTML(c, ci){
     const pages = c.pages || [];
     const isPage = c.mode === "page";
     const thumbs = pages.map((p, pi) =>
-      '<div class="pthumb">' +
-        (p ? '<img src="' + p + '" alt="">' : '') +
+      '<div class="pthumb' + (p ? '' : ' pempty') + '" onclick="adminFillPage(' + ci + ',' + pi + ')">' +
+        (p ? '<img src="' + p + '" alt="">' : '<span class="pemptytip">点此补图</span>') +
         '<span class="idx">' + (pi + 1) + '</span>' +
-        '<button class="x" onclick="adminDelPage(' + ci + ',' + pi + ')">×</button>' +
+        '<button class="x" onclick="event.stopPropagation();adminDelPage(' + ci + ',' + pi + ')">×</button>' +
         '<div class="mv">' +
-          '<button onclick="adminMovePage(' + ci + ',' + pi + ',-1)">←</button>' +
-          '<button onclick="adminMovePage(' + ci + ',' + pi + ',1)">→</button>' +
+          '<button onclick="event.stopPropagation();adminMovePage(' + ci + ',' + pi + ',-1)">←</button>' +
+          '<button onclick="event.stopPropagation();adminMovePage(' + ci + ',' + pi + ',1)">→</button>' +
         '</div>' +
       '</div>').join("");
     return '' +
@@ -1345,6 +1352,22 @@ function adminDelPage(ci, pi){
   w.chapters[ci].pages.splice(pi, 1);
   renderAdmin();
 }
+function adminFillPage(ci, pi){
+  const w = adminDraft[adminEditIdx];
+  if (!w || !w.chapters[ci]) return;
+  const c = w.chapters[ci];
+  if (!c.pages) c.pages = [];
+  pickFiles("image/*", false, async files => {
+    if (!files || !files.length) return;
+    toast("正在处理这张图…");
+    const d = await compressImage(files[0], 1080, 0.78);
+    if (!d) { toast("这张图读不出来，换一张试试"); return; }
+    c.pages[pi] = d;
+    renderAdmin();
+    toast("第 " + (pi + 1) + " 张已放好");
+  });
+}
+
 function adminMovePage(ci, pi, dir){
   const w = adminDraft[adminEditIdx];
   if (!w || !w.chapters[ci]) return;
@@ -1466,6 +1489,11 @@ function adminNewWork(type){
 
 function adminApply(){
   if (!adminDraft) return;
+  adminDraft.forEach(function(w){
+    (w.chapters || []).forEach(function(c){
+      if (Array.isArray(c.pages)) c.pages = c.pages.filter(function(p){ return typeof p === "string" && p.trim() !== ""; });
+    });
+  });
   WORKS.length = 0;
   adminDraft.forEach(w => WORKS.push(JSON.parse(JSON.stringify(w))));
   saveWorksToStore();
