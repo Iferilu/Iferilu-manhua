@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Iferilu · 游戏与模型</title>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#fff; --ink:#191817; --muted:#8b857c;
+  --line:#ece8e0; --soft:#f1ede6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:15px;line-height:1.5}
+img{display:block;max-width:100%}
+button{font-family:inherit}
+
+.hd{padding:22px 18px 12px}
+.brand{font-family:Georgia,"Songti SC",serif;font-size:28px;letter-spacing:.5px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand small{font-family:-apple-system,sans-serif;font-size:11px;color:var(--muted);letter-spacing:0}
+.sub{margin-top:8px;font-size:12px;color:var(--muted)}
+
+main{padding:0 16px 40px;max-width:760px;margin:0 auto}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}
+.sec-head h2{margin:0;font-size:16px;font-weight:600;letter-spacing:.3px}
+.sec-head span{font-size:12px;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 11px}
+.card{cursor:pointer;min-width:0}
+.card .cover{width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;position:relative;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center}
+.card .cover .em{font-size:30px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.18);opacity:.95}
+.card .name{font-size:13px;margin-top:7px;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.g1{background:linear-gradient(150deg,#cbb9a0,#a8907a)}
+.g2{background:linear-gradient(150deg,#b9c3cc,#8d9caa)}
+.g3{background:linear-gradient(150deg,#d3c3b2,#ae9983)}
+.g4{background:linear-gradient(150deg,#c9c1b2,#9d9484)}
+.g5{background:linear-gradient(150deg,#c3b5aa,#9c8a7c)}
+.g6{background:linear-gradient(150deg,#bfc7bb,#93a08f)}
+
+/* 全屏面板 */
+.sheet{position:fixed;inset:0;z-index:60;background:var(--bg);
+  display:flex;flex-direction:column;transform:translateY(100%);
+  transition:transform .28s cubic-bezier(.22,.8,.3,1);visibility:hidden}
+.sheet.show{transform:translateY(0);visibility:visible}
+.shead{flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(247,245,241,.96)}
+.shead .back{border:0;background:none;font-size:20px;color:var(--ink);padding:2px 6px;line-height:1}
+.shead .ttl{font-size:14px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shead .rt{font-size:12px;color:var(--muted)}
+.sbody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+
+/* 游戏通用 */
+.panel{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.bar b{color:var(--ink);font-size:15px}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.sm{padding:7px 14px;font-size:13px}
+
+.hint{margin-top:12px;font-size:12px;color:var(--muted);text-align:center}
+
+/* 贪吃蛇 */
+#snakeWrap{position:relative;margin:0 auto;width:min(320px,86vw);aspect-ratio:1/1}
+#snakeCv{width:100%;height:100%;border-radius:12px;background:#f4f1ea;display:block;touch-action:none}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,46px);
+  justify-content:center;gap:6px;margin-top:14px}
+.dpad button{border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:16px}
+.dpad .sp{visibility:hidden}
+
+/* 2048 */
+#g2048{width:min(320px,86vw);aspect-ratio:1/1;margin:0 auto;background:#ece7de;border-radius:12px;
+  padding:7px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:7px;touch-action:none}
+.tl{border-radius:8px;background:#f7f4ee;display:flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:20px;color:#6d6559;transition:background .12s}
+.tl.v2{background:#eee7da;color:#6d6559}
+.tl.v4{background:#e6dcc6;color:#6d6559}
+.tl.v8{background:#dcc9a3;color:#fff}
+.tl.v16{background:#d3b47e;color:#fff}
+.tl.v32{background:#c79f64;color:#fff}
+.tl.v64{background:#b9863f;color:#fff}
+.tl.v128{background:#a97a34;color:#fff;font-size:18px}
+.tl.v256{background:#96682a;color:#fff;font-size:18px}
+.tl.v512{background:#82571f;color:#fff;font-size:18px}
+.tl.v1024{background:#6d4717;color:#fff;font-size:15px}
+.tl.v2048{background:#4c3b28;color:#fff;font-size:15px}
+
+/* 记忆翻牌 */
+#memo{width:min(320px,88vw);aspect-ratio:1/1;margin:0 auto;display:grid;
+  grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px}
+.mc{position:relative;border-radius:10px;background:var(--soft);display:flex;align-items:center;
+  justify-content:center;font-size:24px;color:#b7ae9f;transition:background .15s,transform .15s;cursor:pointer}
+.mc .face{opacity:0;transition:opacity .15s;color:var(--ink)}
+.mc.open{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.mc.open .face{opacity:1}
+.mc.done{background:#fff;opacity:.55}
+.mc.done .face{opacity:1}
+
+/* 打地鼠 */
+#whackWrap{position:relative;width:min(320px,86vw);aspect-ratio:1/1;margin:0 auto}
+#whackCv{width:100%;height:100%;border-radius:12px;background:#f4f1ea;display:block;touch-action:none}
+
+/* 3D 模型 */
+#modelCanvasWrap{position:relative;width:100%;max-width:420px;margin:0 auto}
+#mCv{width:100%;aspect-ratio:1/1;background:radial-gradient(circle at 50% 38%,#fff,#f2eee6 70%);border-radius:16px;display:block;touch-action:none}
+.mctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.mctl .btn{min-width:96px}
+.mname{text-align:center;margin-top:4px;font-size:14px;font-weight:600}
+.mdesc{text-align:center;font-size:12px;color:var(--muted);margin-top:2px}
+.mlist{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;margin-top:6px;scrollbar-width:none}
+.mlist::-webkit-scrollbar{display:none}
+.mchip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;
+  padding:7px 13px;font-size:12.5px;color:var(--muted)}
+.mchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.toast{position:fixed;left:50%;bottom:60px;transform:translate(-50%,12px);background:rgba(25,24,23,.9);
+  color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.ver{text-align:center;font-size:11px;color:#b6afa4;padding:18px 0 6px}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="brand">Iferilu<small>iferilu.github.io/Iferilu-manhua/games</small></div>
+  <div class="sub">小游戏点开就玩，模型可以拖着转 · 不用下载</div>
+</header>
+
+<main>
+  <div class="sec-head"><h2>小游戏</h2><span id="gcnt">4 个</span></div>
+  <div class="grid" id="gameGrid"></div>
+
+  <div class="sec-head"><h2>3D 小模型</h2><span id="mcnt">6 个</span></div>
+  <div class="grid" id="modelGrid"></div>
+
+  <p class="ver">v1 · 游戏与模型</p>
+</main>
+
+<!-- 游戏面板 -->
+<div class="sheet" id="playSheet">
+  <div class="shead">
+    <button class="back" onclick="closePlay()">‹</button>
+    <div class="ttl" id="playTitle">游戏</div>
+    <div class="rt" id="playScore"></div>
+  </div>
+  <div class="sbody" id="playBody"></div>
+</div>
+
+<!-- 模型面板 -->
+<div class="sheet" id="modelSheet">
+  <div class="shead">
+    <button class="back" onclick="closeModel()">‹</button>
+    <div class="ttl" id="modelTitle">3D 模型</div>
+    <div class="rt" id="modelTag"></div>
+  </div>
+  <div class="sbody">
+    <div id="modelCanvasWrap"><canvas id="mCv"></canvas></div>
+    <div class="mname" id="mName"></div>
+    <div class="mdesc" id="mDesc"></div>
+    <div class="mctl">
+      <button class="btn sm ghost" id="mSpin">暂停旋转</button>
+      <button class="btn sm ghost" onclick="resetModel()">回正</button>
+      <button class="btn sm ghost" onclick="zoomModel(-1)">缩小</button>
+      <button class="btn sm ghost" onclick="zoomModel(1)">放大</button>
+    </div>
+    <div class="mlist" id="mList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- 小工具 ---------------- */
+function $(s){ return document.querySelector(s); }
+function el(tag, cls, txt){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt != null) e.textContent = txt;
+  return e;
+}
+let toastTimer = null;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+/* ---------------- 卡片 ---------------- */
+const GAMES = [
+  { id:"snake", name:"贪吃蛇", meta:"手指滑动转身", em:"蛇", cls:"g1" },
+  { id:"g2048", name:"2048", meta:"同数合并到 2048", em:"数", cls:"g2" },
+  { id:"memo", name:"记忆翻牌", meta:"找出 8 对图案", em:"牌", cls:"g3" },
+  { id:"whack", name:"打地鼠", meta:"30 秒能打几只", em:"鼠", cls:"g4" }
+];
+
+function buildCards(){
+  const gg = $("#gameGrid");
+  GAMES.forEach(g => {
+    const c = el("div", "card");
+    const cov = el("div", "cover " + g.cls);
+    cov.appendChild(el("div", "em", g.em));
+    c.appendChild(cov);
+    c.appendChild(el("div", "name", g.name));
+    c.appendChild(el("div", "meta", g.meta));
+    c.onclick = () => openGame(g.id);
+    gg.appendChild(c);
+  });
+  $("#gcnt").textContent = GAMES.length + " 个";
+
+  const mg = $("#modelGrid");
+  MODELS.forEach((m, i) => {
+    const c = el("div", "card");
+    const cov = el("div", "cover " + m.cls);
+    cov.appendChild(el("div", "em", m.em));
+    c.appendChild(cov);
+    c.appendChild(el("div", "name", m.name));
+    c.appendChild(el("div", "meta", "拖动旋转"));
+    c.onclick = () => openModel(i);
+    mg.appendChild(c);
+  });
+  $("#mcnt").textContent = MODELS.length + " 个";
+}
+
+/* ---------------- 面板开合 ---------------- */
+let activeGame = null;
+let closeTimer = null;
+
+function openPlay(title){
+  if (closeTimer){ clearTimeout(closeTimer); closeTimer = null; }
+  $("#playTitle").textContent = title;
+  $("#playScore").textContent = "";
+  $("#playBody").innerHTML = "";
+  $("#playSheet").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closePlay(){
+  $("#playSheet").classList.remove("show");
+  document.body.style.overflow = "";
+  if (activeGame && activeGame.stop) activeGame.stop();
+  activeGame = null;
+  if (closeTimer) clearTimeout(closeTimer);
+  closeTimer = setTimeout(() => { $("#playBody").innerHTML = ""; closeTimer = null; }, 320);
+}
+
+function openGame(id){
+  if (id === "snake") startSnake();
+  else if (id === "g2048") start2048();
+  else if (id === "memo") startMemo();
+  else if (id === "whack") startWhack();
+}
+
+/* ================= 贪吃蛇 ================= */
+function startSnake(){
+  openPlay("贪吃蛇");
+  const wrap = el("div", "panel");
+  const bar = el("div", "bar");
+  const sc = el("div", "", "得分 ");
+  const scb = el("b", "", "0");
+  sc.appendChild(scb);
+  const tip = el("div", "hint", "滑动画布或按方向键");
+  const box = el("div");
+  box.id = "snakeWrap";
+  const cv = el("canvas"); cv.id = "snakeCv";
+  box.appendChild(cv);
+  const dpad = el("div", "dpad");
+  [["", "", ""], ["", "↑", ""], ["←", "↓", "→"]].forEach(row => {
+    row.forEach(ch => {
+      const b = el("button", ch ? "" : "sp", ch || "·");
+      if (ch === "↑") b.onclick = () => turn(0, -1);
+      if (ch === "↓") b.onclick = () => turn(0, 1);
+      if (ch === "←") b.onclick = () => turn(-1, 0);
+      if (ch === "→") b.onclick = () => turn(1, 0);
+      dpad.appendChild(b);
+    });
+  });
+  const btns = el("div", "mctl");
+  const rb = el("button", "btn sm", "重新开始");
+  btns.appendChild(rb);
+  wrap.appendChild(bar); wrap.appendChild(box); wrap.appendChild(dpad); wrap.appendChild(tip); wrap.appendChild(btns);
+  $("#playBody").appendChild(wrap);
+
+  const N = 16;
+  const ctx = cv.getContext("2d");
+  let snake, dir, food, score, timer, over, started;
+
+  function fit(){
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  function reset(){
+    snake = [{x:8,y:8},{x:7,y:8},{x:6,y:8}];
+    dir = {x:1,y:0};
+    score = 0; over = false; started = false;
+    scb.textContent = "0";
+    placeFood();
+    clearInterval(timer);
+    timer = setInterval(step, 150);
+    draw();
+  }
+  function placeFood(){
+    let x, y;
+    do { x = Math.floor(Math.random()*N); y = Math.floor(Math.random()*N); }
+    while (snake.some(s => s.x===x && s.y===y));
+    food = {x,y};
+  }
+  function turn(x,y){
+    if (!dir) return;
+    if (dir.x === -x && dir.y === -y) return;
+    dir = {x,y};
+    started = true;
+  }
+  function step(){
+    if (over || !started) return;
+    const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+    if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N ||
+        snake.some(s => s.x===head.x && s.y===head.y)) {
+      over = true; clearInterval(timer); draw(); return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y){
+      score += 1; scb.textContent = score; placeFood();
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+  function draw(){
+    if (!food || !snake) return;
+    const w = cv.clientWidth || 300;
+    const cell = w / N;
+    ctx.clearRect(0,0,w,w);
+    // 棋盘
+    for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+      ctx.fillStyle = (x+y)%2 ? "#f7f4ee" : "#f2eee6";
+      ctx.fillRect(x*cell, y*cell, cell, cell);
+    }
+    // 食物
+    ctx.fillStyle = "#c08a5a";
+    const r = cell*0.3;
+    ctx.beginPath();
+    ctx.arc(food.x*cell+cell/2, food.y*cell+cell/2, r, 0, Math.PI*2);
+    ctx.fill();
+    // 蛇
+    snake.forEach((s,i) => {
+      ctx.fillStyle = i===0 ? "#3b352e" : "#6b6157";
+      const pad = cell*0.09;
+      const rx = cell*0.22;
+      roundRect(ctx, s.x*cell+pad, s.y*cell+pad, cell-pad*2, cell-pad*2, rx);
+      ctx.fill();
+    });
+    if (!started && !over){
+      ctx.fillStyle = "rgba(25,24,23,.42)";
+      ctx.fillRect(0,0,w,w);
+      ctx.fillStyle = "#fff";
+      ctx.font = "600 15px -apple-system,sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("滑动或按方向键开始", w/2, w/2 + 4);
+    }
+    if (over){
+      ctx.fillStyle = "rgba(25,24,23,.55)";
+      ctx.fillRect(0,0,w,w);
+      ctx.fillStyle = "#fff";
+      ctx.font = "600 15px -apple-system,sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("撞到了 · 得分 " + score, w/2, w/2 - 2);
+      ctx.font = "12px -apple-system,sans-serif";
+      ctx.fillText("点「重新开始」再来一局", w/2, w/2 + 22);
+    }
+  }
+  function roundRect(c,x,y,w,h,r){
+    c.beginPath();
+    c.moveTo(x+r,y);
+    c.arcTo(x+w,y,x+w,y+h,r);
+    c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r);
+    c.arcTo(x,y,x+w,y,r);
+    c.closePath();
+  }
+
+  // 手势
+  let sx=0, sy=0, touching=false;
+  cv.addEventListener("touchstart", e => {
+    touching = true; started = true;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, {passive:true});
+  cv.addEventListener("touchend", e => {
+    if (!touching) return;
+    touching = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+    if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
+    else turn(0, dy > 0 ? 1 : -1);
+  }, {passive:true});
+
+  rb.onclick = reset;
+  activeGame = { stop(){ clearInterval(timer); } };
+  requestAnimationFrame(() => { fit(); reset(); });
+}
+
+/* ================= 2048 ================= */
+function start2048(){
+  openPlay("2048");
+  const panel = el("div", "panel");
+  const bar = el("div", "bar");
+  const left = el("div", "", "得分 ");
+  const scb = el("b", "", "0");
+  left.appendChild(scb);
+  const rb = el("button", "btn sm ghost", "重开");
+  bar.appendChild(left); bar.appendChild(rb);
+  const grid = el("div"); grid.id = "g2048";
+  const tip = el("div", "hint", "滑动屏幕合并相同数字");
+  panel.appendChild(bar); panel.appendChild(grid); panel.appendChild(tip);
+  $("#playBody").appendChild(panel);
+
+  let board, score, done;
+  const cells = [];
+  for (let i=0;i<16;i++){ const c = el("div","tl",""); grid.appendChild(c); cells.push(c); }
+
+  function reset(){
+    board = new Array(16).fill(0);
+    score = 0; done = false;
+    add(); add(); render();
+  }
+  function add(){
+    const empty = [];
+    board.forEach((v,i) => { if (!v) empty.push(i); });
+    if (!empty.length) return;
+    const i = empty[Math.floor(Math.random()*empty.length)];
+    board[i] = Math.random() < 0.9 ? 2 : 4;
+  }
+  function render(){
+    board.forEach((v,i) => {
+      const c = cells[i];
+      c.textContent = v ? v : "";
+      c.className = "tl" + (v ? " v" + v : "");
+    });
+    scb.textContent = score;
+    if (done) toast("已经放不下啦，点「重开」再来");
+  }
+  function slide(dir){ // 0 上 1 右 2 下 3 左
+    const before = board.join(",");
+    let gained = 0;
+    for (let line=0; line<4; line++){
+      let idx = [];
+      for (let k=0;k<4;k++){
+        let r = line, c = k;
+        if (dir===0) { r = k; c = line; }
+        else if (dir===2) { r = 3-k; c = line; }
+        else if (dir===3) { r = line; c = k; }
+        else if (dir===1) { r = line; c = 3-k; }
+        idx.push(r*4+c);
+      }
+      let vals = idx.map(i => board[i]).filter(v => v);
+      const merged = [];
+      for (let i=0;i<vals.length;i++){
+        if (vals[i] === vals[i+1]){ merged.push(vals[i]*2); gained += vals[i]*2; i++; }
+        else merged.push(vals[i]);
+      }
+      while (merged.length < 4) merged.push(0);
+      idx.forEach((i,k) => { board[i] = merged[k]; });
+    }
+    if (board.join(",") !== before){
+      score += gained;
+      add();
+      render();
+      if (!canMove()) done = true;
+    }
+  }
+  function canMove(){
+    if (board.some(v => !v)) return true;
+    for (let r=0;r<4;r++) for (let c=0;c<4;c++){
+      const v = board[r*4+c];
+      if (c<3 && v === board[r*4+c+1]) return true;
+      if (r<3 && v === board[(r+1)*4+c]) return true;
+    }
+    return false;
+  }
+  let sx=0, sy=0;
+  grid.addEventListener("touchstart", e => { sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+  grid.addEventListener("touchend", e => {
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+    if (Math.abs(dx) > Math.abs(dy)) slide(dx > 0 ? 1 : 3);
+    else slide(dy > 0 ? 2 : 0);
+  }, {passive:true});
+  rb.onclick = reset;
+  activeGame = { stop(){} };
+  reset();
+}
+
+/* ================= 记忆翻牌 ================= */
+function startMemo(){
+  openPlay("记忆翻牌");
+  const panel = el("div", "panel");
+  const bar = el("div", "bar");
+  const left = el("div", "", "步数 ");
+  const mb = el("b", "", "0");
+  left.appendChild(mb);
+  const rb = el("button", "btn sm ghost", "重开");
+  bar.appendChild(left); bar.appendChild(rb);
+  const grid = el("div"); grid.id = "memo";
+  const tip = el("div", "hint", "翻开两张，图案一样就配对成功");
+  panel.appendChild(bar); panel.appendChild(grid); panel.appendChild(tip);
+  $("#playBody").appendChild(panel);
+
+  const SYM = ["★","♥","▲","●","◆","✦","☾","✚"];
+  let cards, open, moves, lock;
+
+  function reset(){
+    const deck = [];
+    SYM.forEach((s,i) => { deck.push({s, k:i}); deck.push({s, k:i}); });
+    for (let i=deck.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [deck[i],deck[j]] = [deck[j],deck[i]]; }
+    cards = deck; open = []; moves = 0; lock = false;
+    mb.textContent = "0";
+    grid.innerHTML = "";
+    deck.forEach((c, idx) => {
+      const d = el("div", "mc");
+      const f = el("div", "face", c.s);
+      d.appendChild(f);
+      d.onclick = () => flip(idx, d);
+      grid.appendChild(d);
+    });
+  }
+  function flip(i, d){
+    if (lock || d.classList.contains("open") || d.classList.contains("done")) return;
+    d.classList.add("open");
+    open.push({i, d, k: cards[i].k});
+    if (open.length === 2){
+      moves++; mb.textContent = moves;
+      const [a,b] = open;
+      if (a.k === b.k){
+        a.d.classList.add("done"); b.d.classList.add("done");
+        open = [];
+        if (document.querySelectorAll("#memo .done").length === 16){
+          setTimeout(() => toast("全部配对！用了 " + moves + " 步"), 240);
+        }
+      } else {
+        lock = true;
+        setTimeout(() => {
+          a.d.classList.remove("open"); b.d.classList.remove("open");
+          open = []; lock = false;
+        }, 620);
+      }
+    }
+  }
+  rb.onclick = reset;
+  activeGame = { stop(){} };
+  reset();
+}
+
+/* ================= 打地鼠 ================= */
+function startWhack(){
+  openPlay("打地鼠");
+  const panel = el("div", "panel");
+  const bar = el("div", "bar");
+  const left = el("div", "", "得分 ");
+  const sb = el("b", "", "0");
+  left.appendChild(sb);
+  const right = el("div", "", "剩余 30 秒");
+  bar.appendChild(left); bar.appendChild(right);
+  const box = el("div"); box.id = "whackWrap";
+  const cv = el("canvas"); cv.id = "whackCv"; box.appendChild(cv);
+  const tip = el("div", "hint", "地鼠冒头就点它，别点空");
+  const btns = el("div", "mctl");
+  const rb = el("button", "btn sm", "开始");
+  btns.appendChild(rb);
+  panel.appendChild(bar); panel.appendChild(box); panel.appendChild(tip); panel.appendChild(btns);
+  $("#playBody").appendChild(panel);
+
+  const ctx = cv.getContext("2d");
+  let holes = [], score = 0, timeLeft = 30, running = false, tick = null, popTimer = null;
+  let dpr = 1, size = 300;
+
+  function fit(){
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width*dpr);
+    cv.height = Math.round(r.height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    size = r.width;
+    holes = [];
+    for (let r2=0;r2<3;r2++) for (let c=0;c<3;c++){
+      holes.push({
+        x: size*(0.19 + c*0.31),
+        y: size*(0.28 + r2*0.28),
+        r: size*0.11,
+        up: 0, until: 0
+      });
+    }
+    draw();
+  }
+  function draw(){
+    ctx.clearRect(0,0,size,size);
+    // 草地
+    ctx.fillStyle = "#f4f1ea";
+    ctx.fillRect(0,0,size,size);
+    holes.forEach(h => {
+      // 洞
+      ctx.beginPath();
+      ctx.fillStyle = "#e3dccd";
+      ctx.ellipse(h.x, h.y + h.r*0.55, h.r*1.15, h.r*0.55, 0, 0, Math.PI*2);
+      ctx.fill();
+      if (h.up > 0.02){
+        const rr = h.r;
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(h.x, h.y + h.r*0.55, h.r*2.6, h.r*2.6, 0, 0, Math.PI*2);
+        ctx.clip();
+        // 身体
+        ctx.fillStyle = "#a98a63";
+        ctx.beginPath();
+        ctx.ellipse(h.x, h.y + h.r*0.55 - rr*1.05*h.up, rr*0.85, rr*0.95, 0, 0, Math.PI*2);
+        ctx.fill();
+        // 耳朵
+        ctx.beginPath();
+        ctx.arc(h.x - rr*0.6, h.y + h.r*0.55 - rr*1.75*h.up, rr*0.28, 0, Math.PI*2);
+        ctx.arc(h.x + rr*0.6, h.y + h.r*0.55 - rr*1.75*h.up, rr*0.28, 0, Math.PI*2);
+        ctx.fill();
+        // 眼睛
+        ctx.fillStyle = "#3b352e";
+        ctx.beginPath();
+        ctx.arc(h.x - rr*0.28, h.y + h.r*0.55 - rr*1.15*h.up, rr*0.11, 0, Math.PI*2);
+        ctx.arc(h.x + rr*0.28, h.y + h.r*0.55 - rr*1.15*h.up, rr*0.11, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+  }
+  function loop(){
+    const now = performance.now();
+    let changed = false;
+    holes.forEach(h => {
+      if (h.up > 0 || h.until){
+        if (h.until && now > h.until){ h.until = 0; }
+        const target = h.until ? 1 : 0;
+        h.up += (target - h.up) * 0.18;
+        if (Math.abs(h.up - target) < 0.02) h.up = target;
+        changed = true;
+      }
+    });
+    if (changed) draw();
+    anim = requestAnimationFrame(loop);
+  }
+  let anim = null;
+
+  function pop(){
+    if (!running) return;
+    const free = holes.filter(h => !h.until && h.up < 0.1);
+    if (free.length){
+      const h = free[Math.floor(Math.random()*free.length)];
+      h.until = performance.now() + (620 + Math.random()*420);
+    }
+    popTimer = setTimeout(pop, 420 + Math.random()*260);
+  }
+  function startGame(){
+    score = 0; sb.textContent = "0";
+    timeLeft = 30; right.textContent = "剩余 30 秒";
+    running = true;
+    holes.forEach(h => { h.up = 0; h.until = 0; });
+    if (!anim) anim = requestAnimationFrame(loop);
+    clearInterval(tick); clearTimeout(popTimer);
+    tick = setInterval(() => {
+      timeLeft--;
+      right.textContent = "剩余 " + Math.max(0,timeLeft) + " 秒";
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+    pop();
+  }
+  function endGame(){
+    running = false;
+    clearInterval(tick); clearTimeout(popTimer);
+    holes.forEach(h => { h.until = 0; });
+    toast("时间到，你打了 " + score + " 只");
+    rb.textContent = "再来一局";
+  }
+  cv.addEventListener("touchstart", e => {
+    if (!running) return;
+    const r = cv.getBoundingClientRect();
+    const x = e.touches[0].clientX - r.left;
+    const y = e.touches[0].clientY - r.top;
+    let hit = false;
+    holes.forEach(h => {
+      if (h.up > 0.5 && Math.hypot(x - h.x, y - (h.y + h.r*0.55 - h.r*h.up)) < h.r*1.2){
+        score++; sb.textContent = score;
+        h.until = 0; h.up = 0;
+        hit = true;
+      }
+    });
+    if (hit) draw();
+  }, {passive:true});
+
+  rb.onclick = () => { if (running) { endGame(); } startGame(); };
+  activeGame = { stop(){ running = false; clearInterval(tick); clearTimeout(popTimer); if (anim) cancelAnimationFrame(anim); anim = null; } };
+  requestAnimationFrame(fit);
+}
+
+/* ================= 3D 模型 ================= */
+const MODELS = [
+  { id:"cube", name:"立方体", em:"方", cls:"g1", desc:"最简单的立体：六个面、八个角" },
+  { id:"pyramid", name:"金字塔", em:"金", cls:"g3", desc:"四个三角面加一个方形底" },
+  { id:"gem", name:"宝石", em:"宝", cls:"g2", desc:"八面体，上下各一个尖" },
+  { id:"house", name:"小房子", em:"屋", cls:"g5", desc:"方盒子加一个尖屋顶" },
+  { id:"robot", name:"机器人头", em:"机", cls:"g4", desc:"盒子拼出来的方脑袋" },
+  { id:"tree", name:"小树", em:"树", cls:"g6", desc:"树干加三层尖帽子" }
+];
+
+let mState = { idx:0, rx:-0.35, ry:0.6, spin:true, zoom:1, drag:false, lastX:0, lastY:0, anim:null, cv:null, ctx:null };
+
+function box(cx,cy,cz,sx,sy,sz,color){
+  const v = [];
+  for (const x of [-1,1]) for (const y of [-1,1]) for (const z of [-1,1])
+    v.push([cx + x*sx/2, cy + y*sy/2, cz + z*sz/2]);
+  // 索引：x 位 0/1，y 位，z 位 -> 0..7
+  const idx = (x,y,z) => (x*4 + y*2 + z);
+  const faces = [
+    [idx(0,0,0),idx(0,1,0),idx(0,1,1),idx(0,0,1)], // x-
+    [idx(1,0,1),idx(1,1,1),idx(1,1,0),idx(1,0,0)], // x+
+    [idx(0,1,0),idx(1,1,0),idx(1,1,1),idx(0,1,1)], // y+
+    [idx(0,0,1),idx(1,0,1),idx(1,0,0),idx(0,0,0)], // y-
+    [idx(0,0,1),idx(1,0,1),idx(1,1,1),idx(0,1,1)], // z+
+    [idx(0,1,0),idx(1,1,0),idx(1,0,0),idx(0,0,0)]  // z-
+  ];
+  return { verts:v, faces:faces.map(f => ({ i:f, c:color })) };
+}
+
+function merge(){
+  const out = { verts:[], faces:[] };
+  for (const m of arguments){
+    const off = out.verts.length;
+    m.verts.forEach(v => out.verts.push(v));
+    m.faces.forEach(f => out.faces.push({ i: f.i.map(k => k + off), c: f.c }));
+  }
+  return out;
+}
+
+function buildModel(id){
+  const C = {
+    sand:"#d9c7a8", sand2:"#c8b291", cream:"#efe6d6",
+    slate:"#b8c2cb", slate2:"#9fabb6",
+    olive:"#b6c0ab", olive2:"#9aa793",
+    clay:"#cdb7a2", clay2:"#b79c83",
+    dark:"#5d564c"
+  };
+  if (id === "cube") return merge(box(0,0,0, 1.5,1.5,1.5, C.sand));
+  if (id === "pyramid"){
+    const verts = [
+      [-1,0.6,-1],[1,0.6,-1],[1,0.6,1],[-1,0.6,1],
+      [0,-0.8,0]
+    ];
+    const faces = [
+      { i:[0,1,2,3], c:C.sand2 },
+      { i:[0,4,1], c:C.sand },
+      { i:[1,4,2], c:C.sand2 },
+      { i:[2,4,3], c:C.sand },
+      { i:[3,4,0], c:C.sand2 },
+      { i:[0,3,2,1], c:C.sand2 }
+    ];
+    return { verts, faces };
+  }
+  if (id === "gem"){
+    const verts = [[0,1.05,0],[0,-1.05,0],[0.95,0,0],[-0.95,0,0],[0,0,0.95],[0,0,-0.95]];
+    const faces = [];
+    const top = 0, bot = 1;
+    const ring = [2,4,3,5];
+    for (let i=0;i<4;i++){
+      const a = ring[i], b = ring[(i+1)%4];
+      faces.push({ i:[top,a,b], c: C.slate });
+      faces.push({ i:[bot,b,a], c: C.slate2 });
+    }
+    return { verts, faces };
+  }
+  if (id === "house"){
+    const body = box(0,-0.2,0, 1.5,1.0,1.3, C.cream);
+    const roofVerts = [[-0.92,0.3,-0.82],[0.92,0.3,-0.82],[0.92,0.3,0.82],[-0.92,0.3,0.82],[0,1.2,0]];
+    const roof = { verts:roofVerts, faces:[
+      { i:[0,1,4], c:C.clay2 },
+      { i:[1,2,4], c:C.clay },
+      { i:[2,3,4], c:C.clay2 },
+      { i:[3,0,4], c:C.clay },
+      { i:[0,3,2,1], c:C.clay2 }
+    ]};
+    const door = box(0,-0.4,0.65, 0.34,0.6,0.05, C.dark);
+    return merge(body, roof, door);
+  }
+  if (id === "robot"){
+    const head = box(0,0,0, 1.7,1.5,1.4, C.slate);
+    const eyeL = box(-0.42,0.12,0.72, 0.3,0.3,0.08, C.dark);
+    const eyeR = box(0.42,0.12,0.72, 0.3,0.3,0.08, C.dark);
+    const mouth = box(0,-0.42,0.72, 0.7,0.12,0.08, C.dark);
+    const antL = box(-0.12,0.95,0, 0.1,0.45,0.1, C.slate2);
+    return merge(head, eyeL, eyeR, mouth, antL);
+  }
+  if (id === "tree"){
+    const trunk = box(0,-0.9,0, 0.26,0.9,0.26, C.clay2);
+    const l1 = { verts:[[-0.8,-0.42,-0.8],[0.8,-0.42,-0.8],[0.8,-0.42,0.8],[-0.8,-0.42,0.8],[0,0.36,0]],
+      faces:[{i:[0,1,4],c:C.olive2},{i:[1,2,4],c:C.olive},{i:[2,3,4],c:C.olive2},{i:[3,0,4],c:C.olive},{i:[0,3,2,1],c:C.olive2}] };
+    const l2 = { verts:[[-0.58,0.1,-0.58],[0.58,0.1,-0.58],[0.58,0.1,0.58],[-0.58,0.1,0.58],[0,0.82,0]],
+      faces:[{i:[0,1,4],c:C.olive},{i:[1,2,4],c:C.olive2},{i:[2,3,4],c:C.olive},{i:[3,0,4],c:C.olive2},{i:[0,3,2,1],c:C.olive}] };
+    const l3 = { verts:[[-0.34,0.5,-0.34],[0.34,0.5,-0.34],[0.34,0.5,0.34],[-0.34,0.5,0.34],[0,1.14,0]],
+      faces:[{i:[0,1,4],c:C.olive2},{i:[1,2,4],c:C.olive},{i:[2,3,4],c:C.olive2},{i:[3,0,4],c:C.olive},{i:[0,3,2,1],c:C.olive2}] };
+    return merge(trunk, l1, l2, l3);
+  }
+  return box(0,0,0,1.4,1.4,1.4,C.sand);
+}
+
+function shade(hex, k){
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = Math.max(0, Math.min(255, Math.round(r * k)));
+  g = Math.max(0, Math.min(255, Math.round(g * k)));
+  b = Math.max(0, Math.min(255, Math.round(b * k)));
+  return "rgb(" + r + "," + g + "," + b + ")";
+}
+
+function fitScale(mesh){
+  let r = 0;
+  mesh.verts.forEach(v => { r = Math.max(r, Math.hypot(v[0], v[1], v[2])); });
+  return r ? (1.55 / r) : 1;
+}
+
+function openModel(i){
+  mState.idx = i;
+  $("#modelTitle").textContent = "3D 模型";
+  renderModelChips();
+  $("#modelSheet").classList.add("show");
+  document.body.style.overflow = "hidden";
+  const m = MODELS[i];
+  $("#mName").textContent = m.name;
+  $("#mDesc").textContent = m.desc;
+  $("#modelTag").textContent = "拖动旋转";
+  mState.mesh = buildModel(m.id);
+  mState.fit = fitScale(mState.mesh);
+  mState.rx = -0.35; mState.ry = 0.6; mState.zoom = 1;
+  mState.spin = true;
+  $("#mSpin").textContent = "暂停旋转";
+  requestAnimationFrame(() => {
+    sizeModelCanvas();
+    if (!mState.anim) modelLoop();
+  });
+}
+
+function closeModel(){
+  $("#modelSheet").classList.remove("show");
+  document.body.style.overflow = "";
+  if (mState.anim){ cancelAnimationFrame(mState.anim); mState.anim = null; }
+}
+
+function renderModelChips(){
+  const box2 = $("#mList");
+  box2.innerHTML = "";
+  MODELS.forEach((m, i) => {
+    const b = el("button", "mchip" + (i === mState.idx ? " on" : ""), m.name);
+    b.onclick = () => {
+      mState.idx = i;
+      mState.mesh = buildModel(m.id);
+      mState.fit = fitScale(mState.mesh);
+      mState.rx = -0.35; mState.ry = 0.6; mState.zoom = 1;
+      $("#mName").textContent = m.name;
+      $("#mDesc").textContent = m.desc;
+      renderModelChips();
+    };
+    box2.appendChild(b);
+  });
+}
+
+function sizeModelCanvas(){
+  const cv = $("#mCv");
+  const r = cv.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr);
+  cv.height = Math.round(r.height * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  mState.cv = cv; mState.ctx = ctx;
+  mState.w = r.width; mState.h = r.height;
+  mState.dpr = dpr;
+  mState.z = null;
+}
+
+function modelLoop(){
+  const ctx = mState.ctx, cv = mState.cv;
+  if (!ctx || !cv) return;
+  if (mState.spin && !mState.drag) mState.ry += 0.012;
+
+  const W = cv.width, H = cv.height;
+  const w = mState.w, h = mState.h, size = Math.min(w, h) * 0.45 * mState.zoom * (mState.fit || 1);
+  const cx = w/2, cy = h/2 + h*0.03;
+  const cosY = Math.cos(mState.ry), sinY = Math.sin(mState.ry);
+  const cosX = Math.cos(mState.rx), sinX = Math.sin(mState.rx);
+  const dpr = mState.dpr || 1;
+
+  const pts = mState.mesh.verts.map(v => {
+    const x = v[0], y = v[1], z = v[2];
+    const x1 = x*cosY - z*sinY;
+    const z1 = x*sinY + z*cosY;
+    const y1 = y*cosX - z1*sinX;
+    const z2 = y*sinX + z1*cosX;
+    const dist = 4.2;
+    const persp = dist / (dist - z2 * 0.9);
+    return {
+      x: (cx + x1 * size * persp * 0.62) * dpr,
+      y: (cy - y1 * size * persp * 0.62) * dpr,
+      z: z2,
+      X: x1, Y: y1, Z: z2
+    };
+  });
+
+  const tris = [];
+  mState.mesh.faces.forEach(f => {
+    const idx = f.i;
+    for (let t = 1; t + 1 < idx.length; t++){
+      tris.push({ i:[idx[0], idx[t], idx[t+1]], c: f.c });
+    }
+  });
+
+  // 深度缓冲
+  if (!mState.z || mState.zw !== W || mState.zh !== H){
+    mState.z = new Float32Array(W * H);
+    mState.u32 = new Uint32Array(W * H);
+    mState.img = ctx.createImageData(W, H);
+    mState.zw = W; mState.zh = H;
+  }
+  const z = mState.z;
+  z.fill(-1e9);
+
+  tris.forEach(f => {
+    const p0 = pts[f.i[0]], p1 = pts[f.i[1]], p2 = pts[f.i[2]];
+    const ax = p1.X - p0.X, ay = p1.Y - p0.Y, az = p1.Z - p0.Z;
+    const bx = p2.X - p0.X, by = p2.Y - p0.Y, bz = p2.Z - p0.Z;
+    let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    // 背面剔除
+    if (nx*p0.X + ny*p0.Y + nz*p0.Z > 0.0) {
+      if (nx*(p0.X) + ny*(p0.Y) + nz*(p0.Z) > 0) { /* 远离视点的面 */ }
+    }
+    const lx = 0.35, ly = 0.75, lz = -0.56;
+    let lum = nx*lx + ny*ly + nz*lz;
+    if (lum < 0) lum = -lum;
+    const k = 0.58 + 0.52 * lum;
+    const col = hex2rgb(shade(f.c, k));
+
+    rasterTri(z, mState.u32, W, H, p0, p1, p2, col);
+  });
+
+  mState.img.data.set(new Uint8Array(mState.u32.buffer));
+  ctx.putImageData(mState.img, 0, 0);
+
+  mState.anim = requestAnimationFrame(modelLoop);
+}
+
+function hex2rgb(c){
+  if (c[0] === "#"){
+    const n = parseInt(c.slice(1), 16);
+    return [(n>>16)&255, (n>>8)&255, n&255];
+  }
+  const m = c.match(/\d+/g) || [0,0,0];
+  return [+m[0], +m[1], +m[2]];
+}
+
+function rasterTri(zbuf, u32, W, H, p0, p1, p2, col){
+  const x0 = p0.x, y0 = p0.y, x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+  const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+  if (Math.abs(area) < 1e-6) return;
+  const inv = 1 / area;
+  let minX = Math.floor(Math.min(x0, x1, x2));
+  let maxX = Math.ceil(Math.max(x0, x1, x2));
+  let minY = Math.floor(Math.min(y0, y1, y2));
+  let maxY = Math.ceil(Math.max(y0, y1, y2));
+  if (minX < 0) minX = 0;
+  if (minY < 0) minY = 0;
+  if (maxX > W - 1) maxX = W - 1;
+  if (maxY > H - 1) maxY = H - 1;
+  const r = col[0], g = col[1], b = col[2];
+  const rgba = (255 << 24) | (b << 16) | (g << 8) | r;
+  for (let y = minY; y <= maxY; y++){
+    for (let x = minX; x <= maxX; x++){
+      const px = x + 0.5, py = y + 0.5;
+      const w0 = ((x1 - px) * (y2 - py) - (x2 - px) * (y1 - py)) * inv;
+      if (w0 < 0) continue;
+      const w1 = ((x2 - px) * (y0 - py) - (x0 - px) * (y2 - py)) * inv;
+      if (w1 < 0) continue;
+      const w2 = 1 - w0 - w1;
+      if (w2 < 0) continue;
+      const d = w0 * p0.z + w1 * p1.z + w2 * p2.z;
+      const idx = y * W + x;
+      if (d > zbuf[idx]){
+        zbuf[idx] = d;
+        u32[idx] = rgba;
+      }
+    }
+  }
+}
+
+function resetModel(){
+  mState.rx = -0.35; mState.ry = 0.6; mState.zoom = 1;
+}
+function zoomModel(d){
+  mState.zoom = Math.max(0.5, Math.min(1.8, mState.zoom + d*0.15));
+}
+$("#mSpin").onclick = () => {
+  mState.spin = !mState.spin;
+  $("#mSpin").textContent = mState.spin ? "暂停旋转" : "继续旋转";
+};
+
+// 手势：拖动旋转 + 双指缩放
+(function bindModelGestures(){
+  const cv = $("#mCv");
+  let pinchDist = 0, baseZoom = 1;
+
+  cv.addEventListener("touchstart", e => {
+    if (e.touches.length === 2){
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      baseZoom = mState.zoom;
+      return;
+    }
+    mState.drag = true;
+    mState.lastX = e.touches[0].clientX;
+    mState.lastY = e.touches[0].clientY;
+  }, {passive:true});
+
+  cv.addEventListener("touchmove", e => {
+    if (e.touches.length === 2 && pinchDist){
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      mState.zoom = Math.max(0.5, Math.min(1.8, baseZoom * (d / pinchDist)));
+      return;
+    }
+    if (!mState.drag) return;
+    const t = e.touches[0];
+    mState.ry += (t.clientX - mState.lastX) * 0.012;
+    mState.rx += (t.clientY - mState.lastY) * 0.012;
+    mState.rx = Math.max(-1.4, Math.min(1.4, mState.rx));
+    mState.lastX = t.clientX;
+    mState.lastY = t.clientY;
+  }, {passive:true});
+
+  cv.addEventListener("touchend", () => { mState.drag = false; pinchDist = 0; }, {passive:true});
+
+  // 鼠标（电脑上也能拖）
+  cv.addEventListener("mousedown", e => {
+    mState.drag = true; mState.lastX = e.clientX; mState.lastY = e.clientY;
+  });
+  window.addEventListener("mousemove", e => {
+    if (!mState.drag) return;
+    mState.ry += (e.clientX - mState.lastX) * 0.012;
+    mState.rx += (e.clientY - mState.lastY) * 0.012;
+    mState.rx = Math.max(-1.4, Math.min(1.4, mState.rx));
+    mState.lastX = e.clientX; mState.lastY = e.clientY;
+  });
+  window.addEventListener("mouseup", () => { mState.drag = false; });
+})();
+
+window.addEventListener("resize", () => {
+  if ($("#modelSheet").classList.contains("show")) sizeModelCanvas();
+  const sv = $("#snakeCv");
+  if (sv && document.getElementById("snakeCv")) {
+    // 蛇的画布由各自 start 函数管理，尺寸变化时重排
+  }
+});
+
+/* 返回键支持 */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("#playSheet").classList.contains("show")) closePlay();
+  if ($("#modelSheet").classList.contains("show")) closeModel();
+});
+
+buildCards();
+</script>
+</body>
+</html>
